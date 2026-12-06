@@ -1,0 +1,104 @@
+\section{Physical Model}
+\label{sec:model}
+
+\subsection{Linear diffusion}
+\label{sec:linear}
+
+A simple linear diffusion model~\citep{fassett2014},
+\begin{equation}
+    \frac{\partial h}{\partial t} = \kappa_0 \nabla^2 h
+    \label{eq:linear}
+\end{equation}
+where $h(x,y,t)$ is the elevation and $\kappa_0$ is the diffusivity, is inexpensive to solve, but cannot capture higher-fidelity transport behavior such as slope-dependent diffusivity.
+
+\subsection{Slope-dependent nonlinear diffusion}
+\label{sec:nonlinear}
+
+A slope-dependent nonlinear diffusion model,
+\begin{equation}
+    \begin{gathered}
+    \frac{\partial h}{\partial t} = -\nabla\cdot\mb q, \qquad
+    \mb q = -\kappa_0\, g\big(|\nabla h|\big)\, \nabla h, \\
+    g(S) = \frac{1}{1-\big(S/\tan S_c\big)^{n}},
+    \end{gathered}
+    \label{eq:nonlinear}
+\end{equation}
+where $\mb q$ is the regolith flux, $S = |\nabla h| = \tan\alpha$ is the local slope, $\alpha$ is the slope angle, $S_c$ is a critical slope angle and $n$ is an exponent, improves accuracy, but is also more computationally expensive to solve, since the diffusivity depends on the solution. For the lunar surface, \citet{obrien2022} simulated small impacts and fit $S_c = 47.66^\circ$ and $n = 1.89$. In this model, a $30^\circ$ crater wall diffuses 42\% faster than the linear model predicts. We can see that when $g = 1$, we return to the simple linear diffusion model, so $g$ acts as a dimensionless multiplier on the base diffusivity which is a function of the local slope. Figure~\ref{fig:flux_law} shows $g$, the slope-dependent flux relative to the linear flux at the same slope.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{flux_law.png}
+    \caption{Slope-dependent flux relative to the linear flux, $g$, against slope angle. The blue band is the steepest fresh wall over the training slopes, and the gray region is steeper than the angle of repose of lunar regolith.}
+    \label{fig:flux_law}
+\end{figure}
+
+\subsection{Nondimensionalization}
+\label{sec:scaling}
+
+Now, we can nondimensionalize the problem and let
+\begin{equation}
+    x = D\,x^*, \qquad y = D\,y^*, \qquad h = D\,h^*, \qquad t = \frac{D^2}{\kappa_0}\,\tau,
+    \label{eq:scales}
+\end{equation}
+where $D$ is the crater diameter and $\tau$ is the dimensionless time, and we have the following identities
+\begin{equation}
+    \begin{gathered}
+    \frac{\partial}{\partial x} = \frac{1}{D}\,\frac{\partial}{\partial x^*}, \qquad
+    \frac{\partial}{\partial y} = \frac{1}{D}\,\frac{\partial}{\partial y^*}, \qquad
+    \frac{\partial}{\partial t} = \frac{\kappa_0}{D^2}\,\frac{\partial}{\partial \tau}, \\
+    \nabla = \frac{1}{D}\,\nabla^*, \qquad
+    \nabla h = \nabla^* h^*.
+    \end{gathered}
+    \label{eq:identities}
+\end{equation}
+Then substituting into Eq.~\eqref{eq:nonlinear} we have,
+\begin{equation}
+    \frac{\partial h^*}{\partial \tau} = -\nabla^*\cdot\mb q^*, \qquad
+    \mb q^* = -g\big(|\nabla^* h^*|\big)\, \nabla^* h^*,
+    \label{eq:scaled}
+\end{equation}
+where $\mb q^*$ is the dimensionless regolith flux and $g$ is unchanged.
+Now, we can see that the crater diameter and age enter only through the dimensionless time
+\begin{equation}
+    \tau = \frac{\kappa_0\, t}{D^2},
+    \label{eq:tau}
+\end{equation}
+since neither $D$ nor $\kappa_0$ appears in Eq.~\eqref{eq:scaled}. From Eq.~\eqref{eq:tau}, $\tau$ grows linearly with age and as $1/D^2$ with diameter. Craters with the same $\tau$ therefore have the same scaled shape regardless of size, and smaller craters reach a given $\tau$ much sooner, since a crater four times smaller degrades to the same state sixteen times faster. From here on all variables are dimensionless, so we drop the stars.
+
+\subsection{Regional slope}
+\label{sec:slope}
+
+Now, we can decompose the elevation into two components, the height of the underlying terrain, and the crater relief,
+\begin{equation}
+    h = s_0\, x + u,
+    \label{eq:split}
+\end{equation}
+where $s_0\,x$ is a planar regional slope that tilts uphill toward $+x$, $s_0$ is its slope and $u$ is the crater relief above that plane, with $u = 0$ far from the crater, as shown in Figure~\ref{fig:slope_profile}. Since $s_0$ is a ratio of heights to lengths, it is unchanged by the scaling of Eq.~\eqref{eq:scales}.
+
+\input{figures/slope_profile}
+
+Then substituting Eq.~\eqref{eq:split} into Eq.~\eqref{eq:scaled}, and since the regional plane $s_0\,x$ does not depend on time, the model to be discretized is
+\begin{equation}
+    \frac{\partial u}{\partial \tau} = -\nabla\cdot\mb q, \qquad
+    \mb q = -g\big(|\nabla h|\big)\, \nabla h, \qquad
+    h = s_0\,x + u,
+    \label{eq:relief}
+\end{equation}
+with $u = 0$ on the boundary of the domain.
+
+\subsection{Initial crater profile}
+\label{sec:initial}
+
+Every crater starts from the same fresh profile, so the initial relief is a fixed shape in units of $D$. With the radius fraction $\rho = 2\sqrt{x^2 + y^2}$, which places the rim at $\rho = 1$, we use two cubic pieces,
+\begin{equation}
+    u_0(\rho) =
+    \begin{cases}
+        \dfrac{h_r}{D} - \dfrac{d}{D}\big(1 - 3\rho^2 + 2\rho^3\big), & \rho \le 1, \\[2ex]
+        \dfrac{h_r}{D}\big(1 - 3s^2 + 2s^3\big), & 1 < \rho \le \rho_e, \\[2ex]
+        0, & \rho > \rho_e,
+    \end{cases}
+    \label{eq:initial}
+\end{equation}
+with $s = (\rho - 1)/(\rho_e - 1)$, where $d/D = 0.2$ is the depth of the floor below the rim and $h_r/D = 0.036$ is the rim height above the surrounding ground, both typical of fresh lunar simple craters~\citep{pike1977}, and $\rho_e = 1.5$ is the outer edge of the ejecta. Each cubic has zero slope at both ends, so the profile is smooth at the floor center, the rim crest and the edge of the ejecta.
+
+\input{figures/discretization}

@@ -1,0 +1,43 @@
+\documentclass[10pt,twocolumn]{article}
+
+% Layout and fonts
+\usepackage{aeroconf}
+\geometry{margin=0.75in, columnsep=0.25in}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext, newtxmath, microtype}
+
+% Math, figures and references
+\usepackage{amsmath, mathtools, xcolor, graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% Macros
+\newcommand{\mb}[1]{\mathbf{#1}}
+\newcommand{\doi}[1]{doi:\href{https://doi.org/#1}{#1}}
+\graphicspath{{figures/}}
+\raggedbottom
+
+\title{A Reduced-Order Lunar Crater Diffusion Model}
+\author{Alex Maietta}
+\affil{Department of Mechanical Engineering\\University of Wisconsin--Madison, Madison, WI 53706, USA}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\input{sections/abstract}
+\tableofcontents
+
+\input{sections/introduction}
+\input{sections/model}
+\input{sections/fom}
+\input{sections/rom}
+\input{sections/results}
+\input{sections/conclusions}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,8 @@
+\section{Introduction}
+\label{sec:intro}
+
+Synthetic digital elevation models (DEMs) of the lunar surface are used to develop and test landing, navigation and rover algorithms where high-resolution data are unavailable. Generators such as NASA's synthterrain~\citep{synthterrain} build these DEMs by stamping thousands of degraded craters into a base surface, and degrade each crater with the linear diffusion model of \citet{fassett2014}. Since linear diffusion has no preferred length scale and is unaffected by a planar regional slope, a single solution can be rescaled to any crater diameter and age, which makes stamping inexpensive.
+
+However, \citet{obrien2022} showed that degradation by small impacts is nonlinear in slope, with steep crater walls diffusing faster than the linear model predicts. Under this model, the degraded shape depends on the regional slope, so a single rescaled solution no longer applies and each crater requires its own full-order solve. For the thousands of craters in a synthetic DEM, this cost quickly becomes expensive.
+
+In this work, we build a reduced-order model that degrades a crater of any size and age on any regional slope, fast enough to stamp every crater in a synthetic DEM. Scaling by the crater diameter reduces the problem to a single parameter, so one global POD basis covers every crater. We compare POD-Galerkin and POD-DEIM reductions of a finite-volume full-order model at interpolated and extrapolated slopes, and use POD-DEIM in a full-scale terrain demonstration.

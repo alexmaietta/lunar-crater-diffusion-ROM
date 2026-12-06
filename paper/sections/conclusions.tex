@@ -1,0 +1,6 @@
+\section{Conclusions}
+\label{sec:conclusions}
+
+We built a reduced-order model of slope-dependent nonlinear diffusion for lunar crater degradation. Nondimensionalizing by the crater diameter collapses diameter and age into a single dimensionless time, so one model parameterized by the regional slope covers craters of every size and age. POD-DEIM stays close to the accuracy of POD-Galerkin at small $r$ while removing its full-dimensional cost, and the full-scale demonstration shows that this makes physically based crater degradation practical for large synthetic terrains.
+
+The main limitation is accuracy at larger $r$, where POD-DEIM falls behind POD-Galerkin. Increasing the number of DEIM nodes $m$ beyond $m = 2r$ may close this gap at a modest online cost. The model also starts every crater from the same idealized fresh profile. More realistic initial profiles $u_0$, and fresh profiles that depend on the regional slope, would better match observed craters. However, each new profile parameter adds a dimension the basis must cover, and since $\mb u_{\mathrm{ref}} = \mb u_0$, the reduced initial condition would no longer be $\hat{\mb u}(0) = \mb 0$. These extensions increase the complexity of the ROM and may require larger or more advanced bases, such as local POD bases.

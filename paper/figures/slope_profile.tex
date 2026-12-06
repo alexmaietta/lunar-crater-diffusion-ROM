@@ -1,0 +1,40 @@
+\begin{figure}[t]
+    \centering
+    \begin{tikzpicture}[x=4.4cm, y=8.8cm, font=\normalsize,
+        declare function={
+            xc(\x) = \x - 1.1;
+            rr(\x) = 2*abs(xc(\x));
+            uin(\x) = 0.09 - 0.3*(1 - rr(\x)*rr(\x))*(1 - rr(\x)*rr(\x));
+            uout(\x) = 0.09*exp(-((rr(\x) - 1)/0.4)*((rr(\x) - 1)/0.4));
+            u(\x) = (rr(\x) < 1) ? uin(\x) : uout(\x);
+            hh(\x) = 0.2*\x + u(\x);}]
+        % ground, relief between the plane and the surface, plane and surface
+        \fill[black!12] plot[domain=0:1.9, samples=200, smooth] (\x,{hh(\x)}) -- (1.9,-0.07) -- (0,-0.07) -- cycle;
+        \fill[blue!60!black, opacity=0.2] plot[domain=0:1.9, samples=200, smooth] (\x,{hh(\x)}) -- plot[domain=1.9:0, samples=2] (\x,{0.2*\x}) -- cycle;
+        \draw[gray, dashed, thick] (0,0) -- (1.9,0.38);
+        \draw[line width=1.6pt] plot[domain=0:1.9, samples=200, smooth] (\x,{hh(\x)});
+        % datum
+        \draw[black!75, densely dashed] (0,0) -- (1.9,0) node[above left, text=black!75] {$h = 0$};
+        % regional angle
+        \draw[gray, thick] (0.19,0) arc[start angle=0, end angle=21.8, x radius=0.19, y radius=0.095];
+        \node[gray, right] at (0.2,0.018) {$\theta_0$};
+        \node[gray, right] at (0,-0.045) {$s_0 = \tan\theta_0$};
+        % decomposition at the uphill rim crest
+        \pgfmathsetmacro{\xs}{0.6}
+        \pgfmathsetmacro{\ps}{0.2*\xs}
+        \pgfmathsetmacro{\hs}{hh(\xs)}
+        \pgfmathsetmacro{\xb}{0.67}
+        \pgfmathsetmacro{\hb}{hh(\xb)}
+        \draw[gray, thick, -{Stealth}] (\xs,0) -- (\xs,\ps);
+        \node[gray, left] at (\xs,{\ps/2}) {$s_0x$};
+        \draw[blue!70!black, thick, -{Stealth}] (\xs,\ps) -- (\xs,\hs);
+        \draw[blue!70!black] (\xs-0.008,{(\ps+\hs)/2}) -- (\xs-0.12,\hs+0.035) node[left, text=blue!70!black] {$u$};
+        \draw[thick, -{Stealth}] (\xb,0) -- (\xb,\hb);
+        \node[right] at (\xb,{\hb/2}) {$h$};
+        % line labels
+        \node[gray, rotate=21.8, above] at (1.25,0.25) {$s_0x$};
+        \draw (1.5,{hh(1.5)}) -- (1.3,0.375) node[left] {$h = s_0x + u$};
+    \end{tikzpicture}
+    \caption{Fresh crater on a regional slope. The plane steepens the downhill wall and flattens the uphill wall.}
+    \label{fig:slope_profile}
+\end{figure}

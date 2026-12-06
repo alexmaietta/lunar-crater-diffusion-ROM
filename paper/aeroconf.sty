@@ -1,0 +1,59 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{aeroconf}[2026/11/29 IEEE Aerospace Conference look]
+
+\RequirePackage[letterpaper, top=0.75in, bottom=1in, left=0.75in, right=0.75in, columnsep=0.25in]{geometry}
+\RequirePackage{titlesec}
+\RequirePackage{tocloft}
+\RequirePackage[labelfont=bf, font=bf, labelsep=colon, skip=6pt]{caption}
+\RequirePackage[affil-it]{authblk}
+
+\newcommand{\headeright}{}
+\newcommand{\@subtitle}{}
+\newcommand{\subtitle}[1]{\renewcommand{\@subtitle}{#1}}
+
+\pagestyle{plain}
+
+\setcounter{secnumdepth}{1}
+\setcounter{tocdepth}{1}
+\renewcommand{\thesection}{\arabic{section}}
+\titleformat{\section}{\centering\large\bfseries}{\thesection.}{0.4em}{\textsc}
+\titlespacing*{\section}{0pt}{2.2ex plus 0.5ex minus 0.2ex}{1ex plus 0.2ex}
+\titleformat{\subsection}{\normalfont\normalsize\itshape}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{1.6ex plus 0.5ex minus 0.2ex}{0.6ex plus 0.2ex}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8\baselineskip}
+
+\renewcommand{\cftsecfont}{\bfseries\scshape}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsecaftersnum}{.}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{2pt}
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\cfttoctitlefont}{\hfill\large\bfseries\scshape}
+\renewcommand{\cftaftertoctitle}{\hfill\null}
+\setlength{\cftbeforetoctitleskip}{12pt}
+\setlength{\cftaftertoctitleskip}{6pt}
+
+\renewcommand{\Authfont}{\normalsize\bfseries}
+\renewcommand{\Affilfont}{\normalsize\bfseries}
+\setlength{\affilsep}{0.2em}
+
+\newcommand{\@aerotitleblock}{%
+  \begin{center}
+    {\fontsize{20}{24}\selectfont\bfseries\@title\par}
+    \ifx\@subtitle\@empty\else\vspace{0.3em}{\large\bfseries\@subtitle\par}\fi
+    \vspace{0.8em}
+    \@author\par
+  \end{center}
+  \vspace{1em}%
+}
+\renewcommand{\maketitle}{%
+  \thispagestyle{plain}%
+  \if@twocolumn\twocolumn[\@aerotitleblock]\else\@aerotitleblock\fi
+}
+
+\renewenvironment{abstract}{%
+  \small\textbf{\textit{Abstract}}---\ignorespaces}{\par}
+
+\endinput

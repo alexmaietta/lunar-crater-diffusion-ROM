@@ -1,0 +1,47 @@
+\begin{figure*}[t]
+    \centering
+    \begin{tikzpicture}[font=\small, scale=1.1]
+        % grid, 7 x 7 version of the N x N grid
+        \path (-0.7,0);
+        \foreach \x in {0,...,6} \foreach \y in {0,...,6} {
+            \pgfmathtruncatemacro{\b}{(\x==0 || \x==6 || \y==0 || \y==6) ? 1 : 0}
+            \ifnum\b=1 \draw (0.6*\x,0.6*\y) circle (2.4pt); \else \fill (0.6*\x,0.6*\y) circle (2.4pt); \fi }
+        \draw[dashed, gray, thick] (1.5,1.5) rectangle (2.1,2.1);
+        \draw[{Stealth}-{Stealth}] (3.0,-0.35) -- (3.6,-0.35) node[midway, below] {$\Delta x$};
+        \draw[-{Stealth}, thick] (-0.45,-0.45) -- (0.45,-0.45) node[right] {$i$};
+        \draw[-{Stealth}, thick] (-0.45,-0.45) -- (-0.45,0.45) node[above] {$j$};
+        % zoom lines from the dashed square to the enlarged cell
+        \draw[gray!60, thin] (2.1,2.1) -- (7.4,2.9);
+        \draw[gray!60, thin] (2.1,1.5) -- (7.4,0.7);
+        % enlarged cell with its face fluxes
+        \begin{scope}[shift={(8.5,1.8)}, scale=2.2]
+            \fill[white] (-0.5,-0.5) rectangle (0.5,0.5);
+            \draw[dashed, gray, thick] (-0.5,-0.5) rectangle (0.5,0.5);
+            % index axes, the dashed faces sit at the half indices
+            \draw[gray!70, thin] (-1.35,-1.55) -- (1.35,-1.55);
+            \draw[gray!70, thin] (1.95,-1.35) -- (1.95,1.35);
+            \foreach \v in {-0.5,0.5} {
+                \draw[gray!60, densely dotted] (\v,-0.5) -- (\v,-1.55);
+                \draw[gray!60, densely dotted] (0.5,\v) -- (1.95,\v); }
+            \foreach \v/\t in {-1.2/i-1, -0.5/i-\frac12, 0/i, 0.5/i+\frac12, 1.2/i+1}
+                \draw[gray!70] (\v,-1.5) -- (\v,-1.6) node[below, text=black!80, font=\small] {$\t$};
+            \foreach \v/\t in {-1.2/j-1, -0.5/j-\frac12, 0/j, 0.5/j+\frac12, 1.2/j+1}
+                \draw[gray!70] (1.9,\v) -- (2.0,\v) node[right, text=black!80, font=\small] {$\t$};
+            \fill (0,0) circle (1.2pt) node[below right, font=\normalsize] {$\boldsymbol{u_{ij}}$};
+            \fill[gray] (-1.2,0) circle (1.2pt) node[below, text=black!80, font=\normalsize] {$\boldsymbol{u_{i-1,j}}$};
+            \fill[gray] (1.2,0) circle (1.2pt) node[below, text=black!80, font=\normalsize] {$\boldsymbol{u_{i+1,j}}$};
+            \fill[gray] (0,-1.2) circle (1.2pt) node[right, text=black!80, font=\normalsize] {$\boldsymbol{u_{i,j-1}}$};
+            \fill[gray] (0,1.2) circle (1.2pt) node[right, text=black!80, font=\normalsize] {$\boldsymbol{u_{i,j+1}}$};
+            \draw[-{Stealth}, very thick, orange] (-0.8,0) -- (-0.25,0);
+            \node[orange, font=\normalsize, above] at (-0.82,0.03) {$\boldsymbol{q^x_{i-\frac12,j}}$};
+            \draw[-{Stealth}, very thick, orange] (0.25,0) -- (0.8,0);
+            \node[orange, font=\normalsize, above] at (0.82,0.03) {$\boldsymbol{q^x_{i+\frac12,j}}$};
+            \draw[-{Stealth}, very thick, teal] (0,-0.8) -- (0,-0.25);
+            \node[teal, right, font=\normalsize] at (0.03,-0.7) {$\boldsymbol{q^y_{i,j-\frac12}}$};
+            \draw[-{Stealth}, very thick, teal] (0,0.25) -- (0,0.8);
+            \node[teal, right, font=\normalsize] at (0.03,0.7) {$\boldsymbol{q^y_{i,j+\frac12}}$};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{Left, a $7\times7$ version of the grid. Right, the cell of one node with the fluxes through its four faces.}
+    \label{fig:discretization}
+\end{figure*}

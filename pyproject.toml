@@ -1,0 +1,36 @@
+[project]
+name = "lunar-crater-rom"
+version = "0.1.0"
+description = "Reduced-order model of slope-dependent lunar crater degradation for synthetic terrain"
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Alex Maietta" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+keywords = ["reduced-order model", "POD", "DEIM", "lunar", "crater", "terrain", "DEM"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.7"]
+
+[project.scripts]
+lunar-crater-rom = "lunar_crater_rom.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "matplotlib>=3.7"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

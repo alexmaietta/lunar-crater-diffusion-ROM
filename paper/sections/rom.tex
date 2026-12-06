@@ -1,0 +1,110 @@
+\section{Reduced-Order Model}
+\label{sec:rom}
+
+\subsection{Trial space}
+\label{sec:trial_space}
+
+We reduce the FOM with an intrusive projection, since we have access to the implementation and can evaluate $\mb f$ at any state. We approximate the state in an affine trial space,
+\begin{equation}
+    \mb u(\tau;\mu) \approx \mb u_{\mathrm{ref}} + V\,\hat{\mb u}(\tau;\mu),
+    \label{eq:approx}
+\end{equation}
+where $V\in\mathbb R^{n\times r}$ is the POD basis with orthonormal columns, $V^TV = I$, $n = (N-2)^2$, and $\hat{\mb u}$ holds the $r \ll n$ reduced coordinates. We center on the fresh crater, $\mb u_{\mathrm{ref}} = \mb u_0$, so that
+\begin{equation}
+    \hat{\mb u}(0) = V^T\big(\mb u_0 - \mb u_{\mathrm{ref}}\big) = \mb 0.
+    \label{eq:rom_ic}
+\end{equation}
+The basis then describes how the crater degrades rather than the fresh crater profile itself, and both $V$ and $\mb u_{\mathrm{ref}}$ are zero on the boundary.
+
+\subsection{Snapshots}
+\label{sec:snapshots}
+
+We build a single global basis from FOM runs at the training slopes
+\begin{equation}
+    \mu_j = s_0 \in \{0,\ 0.025,\ 0.05,\ 0.075,\ 0.1\}, \qquad j = 1,\dots,5,
+    \label{eq:train_slopes}
+\end{equation}
+where we bound the upper limit of the regional slope by the angle of repose of lunar regolith, about $35^\circ$~\cite{kleinhans2011}. Then, each run is saved at 81 logarithmically spaced times,
+\begin{equation}
+    \tau_k \in \big[\,0,\ \operatorname{logspace}\big(10^{-4},\, 0.4,\, 80\big)\,\big], \qquad k = 1,\dots,81,
+    \label{eq:snap_times}
+\end{equation}
+where $\operatorname{logspace}(a, b, m)$ gives $m$ points from $a$ to $b$ evenly spaced in $\log\tau$. We choose logarithmically spaced times to capture the early diffusion behavior with more resolution. For each of our slope parameters, we calculate the centered snapshots of each run,
+\begin{equation}
+    S(\mu_j) = \big[\, \mb u(\tau_1;\mu_j) - \mb u_{\mathrm{ref}} \ \cdots \ \mb u(\tau_{81};\mu_j) - \mb u_{\mathrm{ref}} \,\big],
+    \label{eq:snapshots_run}
+\end{equation}
+and then we can build our global snapshot matrix,
+\begin{equation}
+    S = \big[\, S(\mu_1) \ \ S(\mu_2) \ \cdots \ S(\mu_5) \,\big] \in \mathbb R^{n\times K},
+    \label{eq:snapshots}
+\end{equation}
+where $K = 5\times 81 = 405$.
+
+\subsection{POD basis}
+\label{sec:pod}
+
+Performing a thin SVD of the snapshot matrix,
+\begin{equation}
+    S = U\Sigma Z^T, \qquad U\in\mathbb R^{n\times K}, \qquad \Sigma\in\mathbb R^{K\times K},
+    \label{eq:svd}
+\end{equation}
+we build our basis from the leading $r$ left singular vectors in $U$,
+\begin{equation}
+    V = U_r = \big[\, \mb v_1 \ \cdots \ \mb v_r \,\big],
+    \label{eq:pod}
+\end{equation}
+and can calculate the fraction of snapshot energy that the first $r$ modes capture using
+\begin{equation}
+    E(r) = \frac{\sum_{i=1}^{r}\sigma_i^2}{\sum_{i=1}^{K}\sigma_i^2},
+    \label{eq:energy}
+\end{equation}
+where $\sigma_i$ are the singular values on the diagonal of $\Sigma$. Figure~\ref{fig:energy} shows the snapshot energy left out by the first $r$ modes, $1 - E(r)$.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{energy.png}
+    \caption{Snapshot energy left out by the first $r$ POD modes.}
+    \label{fig:energy}
+\end{figure}
+
+\subsection{Galerkin projection}
+\label{sec:galerkin}
+
+Substituting Eq.~\eqref{eq:approx} into the FOM of Eq.~\eqref{eq:fom} leaves the residual
+\begin{equation}
+    \boldsymbol\rho = V\frac{d\hat{\mb u}}{d\tau} - \mb f\big(\mb u_{\mathrm{ref}} + V\hat{\mb u};\mu\big) \in \mathbb R^n,
+    \label{eq:residual}
+\end{equation}
+and Galerkin projection requires $V^T\boldsymbol\rho = \mb 0$, which gives the POD-Galerkin ROM
+\begin{equation}
+    \frac{d\hat{\mb u}}{d\tau} = V^T\mb f\big(\mb u_{\mathrm{ref}} + V\hat{\mb u};\mu\big), \qquad \hat{\mb u}(0) = \mb 0.
+    \label{eq:galerkin}
+\end{equation}
+Each evaluation of Eq.~\eqref{eq:galerkin} lifts $\hat{\mb u}$ to $\mathbb R^n$, evaluates all $n$ entries of $\mb f$ and projects back, so its cost still scales with $n$.
+
+\subsection{DEIM}
+\label{sec:deim}
+
+DEIM removes this cost by evaluating $\mb f$ at only $m$ nodes. We collect the nonlinear snapshots $\mb f(\mb u(\tau_k;\mu_j);\mu_j)$ at the same times and slopes as the state snapshots, and take their leading $m$ left singular vectors as a second basis $\Psi\in\mathbb R^{n\times m}$. The greedy DEIM algorithm picks $m$ node indices, collected in the selection matrix $P\in\mathbb R^{n\times m}$, and $\mb f$ is interpolated from those entries,
+\begin{equation}
+    \mb f \approx \Psi\big(P^T\Psi\big)^{-1}P^T\mb f.
+    \label{eq:deim}
+\end{equation}
+Substituting into Eq.~\eqref{eq:galerkin} gives the POD-DEIM ROM
+\begin{equation}
+    \begin{gathered}
+    \frac{d\hat{\mb u}}{d\tau} = W\,P^T\mb f\big(\mb u_{\mathrm{ref}} + V\hat{\mb u};\mu\big), \\[1ex]
+    W = V^T\Psi\big(P^T\Psi\big)^{-1}\in\mathbb R^{r\times m},
+    \end{gathered}
+    \label{eq:deim_rom}
+\end{equation}
+where $W$ is formed once offline. Our $\mb f$ is not pointwise, since each entry depends on $h$ at the $3\times3$ block of nodes around it through the face fluxes of Eqs.~\eqref{eq:face_x} and \eqref{eq:face_y}. Evaluating $P^T\mb f$ therefore needs $\mb u_{\mathrm{ref}} + V\hat{\mb u}$ at no more than $9m$ nodes, and the rows of $V$ and $\mb u_{\mathrm{ref}}$ at those nodes are also extracted once offline. The online cost then depends only on $r$ and $m$, and we use $m = 2r$.
+Figure~\ref{fig:deim_nodes} shows the nodes DEIM picks for $m = 40$ over the fresh crater.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{deim_nodes.png}
+    \caption{The $m = 40$ DEIM nodes over the fresh crater relief.}
+    \label{fig:deim_nodes}
+\end{figure}

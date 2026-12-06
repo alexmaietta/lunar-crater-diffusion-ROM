@@ -1,0 +1,57 @@
+\section{Full-Order Model}
+\label{sec:fom}
+
+\subsection{Spatial discretization}
+\label{sec:discretization}
+
+We assume that each crater affects the terrain only within a distance $D$ of its center, so the scaled domain is the square $[-1,1]^2$. We discretize this domain with $N$ nodes in each direction, with $N = 128$ here,
+\begin{equation}
+    \begin{gathered}
+    x_i = -1 + i\,\Delta x, \qquad y_j = -1 + j\,\Delta x, \\
+    i,j = 0,\dots,N-1, \qquad \Delta x = \frac{2}{N-1},
+    \end{gathered}
+    \label{eq:grid}
+\end{equation}
+and write $u_{ij}$ for the relief at node $(i,j)$, as shown in Figure~\ref{fig:discretization}.
+
+Balancing the regolith that enters and leaves the cell around node $(i,j)$ gives
+\begin{equation}
+    \frac{d u_{ij}}{d\tau} = \frac{q^x_{i-\frac12,j} - q^x_{i+\frac12,j}}{\Delta x} + \frac{q^y_{i,j-\frac12} - q^y_{i,j+\frac12}}{\Delta x},
+    \label{eq:cell_balance}
+\end{equation}
+which is the flux into the cell minus the flux out of it in each direction, divided by the cell width $\Delta x$. Half-integer indices mark the faces, so $q^x_{i+\frac12,j}$ is the flux through the face between nodes $(i,j)$ and $(i{+}1,j)$.
+
+Each face flux follows from $\mb q = -g(|\nabla h|)\,\nabla h$ evaluated at the face, with $h_{ij} = s_0\,x_i + u_{ij}$. On the east face, the slope across the face is a difference between the two nodes it separates, and the slope along the face is the average of the central differences at those two nodes,
+\begin{equation}
+    \begin{gathered}
+    h_x\big|_{i+\frac12,j} = \frac{h_{i+1,j} - h_{i,j}}{\Delta x}, \\[1ex]
+    h_y\big|_{i+\frac12,j} = \frac{h_{i,j+1} - h_{i,j-1} + h_{i+1,j+1} - h_{i+1,j-1}}{4\,\Delta x}, \\[1ex]
+    q^x_{i+\frac12,j} = -\,g\big(S_{i+\frac12,j}\big)\, h_x\big|_{i+\frac12,j}, \\[1ex]
+    S_{i+\frac12,j} = \sqrt{h_x^2 + h_y^2}\,\Big|_{i+\frac12,j}.
+    \end{gathered}
+    \label{eq:face_x}
+\end{equation}
+The north face uses the same formulas with $x$ and $y$ swapped,
+\begin{equation}
+    \begin{gathered}
+    h_y\big|_{i,j+\frac12} = \frac{h_{i,j+1} - h_{i,j}}{\Delta x}, \\[1ex]
+    h_x\big|_{i,j+\frac12} = \frac{h_{i+1,j} - h_{i-1,j} + h_{i+1,j+1} - h_{i-1,j+1}}{4\,\Delta x}, \\[1ex]
+    q^y_{i,j+\frac12} = -\,g\big(S_{i,j+\frac12}\big)\, h_y\big|_{i,j+\frac12}, \\[1ex]
+    S_{i,j+\frac12} = \sqrt{h_x^2 + h_y^2}\,\Big|_{i,j+\frac12}.
+    \end{gathered}
+    \label{eq:face_y}
+\end{equation}
+The west and south faces of node $(i,j)$ are the east and north faces of nodes $(i{-}1,j)$ and $(i,j{-}1)$, so each face flux is computed once and shared by the two cells it separates. Regolith is therefore conserved exactly, and each face flux uses only the six nodes around that face.
+
+\subsection{Full-order model}
+\label{sec:fom_ode}
+
+Applying Eq.~\eqref{eq:cell_balance} at every interior node gives one ODE per unknown. Boundary nodes enter only through their fixed values $h = s_0\,x$, so the full-order model (FOM) is
+\begin{equation}
+    \begin{gathered}
+    \frac{d\mb u}{d\tau} = \mb f(\mb u;\boldsymbol\mu), \qquad \mb u(0) = \mb u_0, \\
+    \mb u\in\mathbb R^{(N-2)^2}, \qquad \boldsymbol\mu = s_0,
+    \end{gathered}
+    \label{eq:fom}
+\end{equation}
+where $\mb u$ stacks the interior values $u_{ij}$ into one vector, $\mb f$ is the right side of Eq.~\eqref{eq:cell_balance} at every interior node, and $\mb u_0$ is the fresh crater of Eq.~\eqref{eq:initial} at the interior nodes. Since every crater starts from the same fresh profile, the only parameter is the regional slope $s_0$, which enters $\mb f$ through $h$. For $N = 128$ the FOM has $(N-2)^2 = 15{,}876$ unknowns.
