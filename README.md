@@ -1,4 +1,5 @@
 [![pipeline](https://img.shields.io/github/actions/workflow/status/alexmaietta/lunar-crater-diffusion-ROM/ci.yml?branch=main&label=pipeline)](https://github.com/alexmaietta/lunar-crater-diffusion-ROM/actions/workflows/ci.yml)
+[![project page](https://img.shields.io/badge/project-page-blue)](https://alexmaietta.github.io/lunar-crater-diffusion-ROM/)
 [![paper](https://img.shields.io/badge/paper-PDF-B31B1B)](paper/paper.pdf)
 [![slides](https://img.shields.io/badge/slides-PDF-orange)](slides/slides.pdf)
 [![license](https://img.shields.io/badge/license-BSD_3--Clause-purple)](LICENSE)
