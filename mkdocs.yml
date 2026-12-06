@@ -1,0 +1,53 @@
+site_name: Lunar Crater ROM
+site_description: A reduced-order model of slope-dependent lunar crater degradation for synthetic terrain
+site_author: Alex Maietta
+site_url: https://alexmaietta.github.io/lunar-crater-diffusion-ROM/
+repo_url: https://github.com/alexmaietta/lunar-crater-diffusion-ROM
+repo_name: GitHub
+strict: true
+exclude_docs: requirements.txt
+
+theme:
+  name: material
+  font:
+    text: IBM Plex Sans
+    code: IBM Plex Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - content.code.copy
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/alexmaietta/lunar-crater-diffusion-ROM
+      name: Source on GitHub
+
+plugins:
+  - search
+  - sbel:
+      math: true
+      files:
+        figures: paper/figures
+        paper.pdf: paper/paper.pdf
+        slides.pdf: slides/slides.pdf
